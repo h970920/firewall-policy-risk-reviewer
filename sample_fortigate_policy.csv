@@ -1,0 +1,12 @@
+﻿Policy ID,Status,Policy Name,Incoming Interface,Outgoing Interface,Source,Destination,Service,Action,NAT,Schedule,Security Profiles,Log Allowed Traffic,Hit Count,Last Used,Comments
+1,Enabled,LAN_to_WAN_HTTP_Business,lan,wan1,LAN_Subnet,all,HTTP HTTPS,ACCEPT,Enabled,always,AV WebFilter IPS,Enabled,15200,2026-05-01,정상 LAN to WAN 정책
+2,Enabled,Allow_All,any,wan1,all,all,ALL,ACCEPT,Enabled,always,None,Disabled,982,2026-04-10,Any to Any 허용 정책
+3,Enabled,WAN_to_Server_RDP,wan1,dmz,all,Server_10.10.10.2,RDP 3389,ACCEPT,Enabled,always,None,Enabled,230,2026-04-22,WAN에서 내부 서버로 RDP 허용
+4,Enabled,WAN_to_Server_SSH,external,dmz,any,Server_10.10.10.3,SSH 22,ACCEPT,Enabled,always,None,Enabled,80,2026-04-18,WAN에서 내부 서버로 SSH 허용
+5,Enabled,Old_partner_policy,lan,wan1,Partner_Net,Partner_Server,HTTPS,ACCEPT,Enabled,always,AV WebFilter,Enabled,0,,미사용 정책
+6,Enabled,No_Log_Web,lan,wan1,LAN_Subnet,Web_Service,HTTPS,ACCEPT,Enabled,always,AV WebFilter,Disabled,320,2026-04-28,로그 미설정 정책
+7,Enabled,Web_Without_Profile,lan,wan1,LAN_Subnet,all,HTTP HTTPS,ACCEPT,Enabled,always,None,Enabled,4100,2026-05-02,보안 프로파일 미적용 정책
+8,Disabled,Legacy_Disabled,lan,dmz,Old_Server,DB_Server,MSSQL,ACCEPT,Disabled,always,None,Disabled,0,,비활성 정책
+9,Enabled,temp,lan,dmz,User_PC,Test_Server,ALL,ACCEPT,Disabled,always,-,Enabled,12,2026-03-20,정책명이 temp인 정책
+10,Enabled,test,lan,dmz,Test_PC,Test_Server,HTTP,ACCEPT,Disabled,always,None,Off,1,2026-04-01,정책명이 test인 정책
+11,Enabled,SSLVPN_to_Server_HTTPS_Admin,ssl.root,dmz,SSLVPN_Users,Admin_Server,HTTPS,ACCEPT,Disabled,always,AV IPS,Enabled,680,2026-05-04,VPN 사용자가 서버에 접근하는 정상 정책

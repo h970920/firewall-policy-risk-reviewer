@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="AI Firewall Policy Risk Reviewer - FortiGate CSV 기반 방화벽 정책 리스크 자동 점검 웹앱" />
+  <title>AI Firewall Policy Risk Reviewer</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">AI</div>
+        <div>
+          <strong>Firewall Risk</strong>
+          <span>Policy Reviewer</span>
+        </div>
+      </div>
+
+      <nav class="side-nav" aria-label="Main navigation">
+        <a href="#dashboard" class="nav-link active" data-section="dashboard">Dashboard</a>
+        <a href="#policies" class="nav-link" data-section="policies">Policy Review</a>
+        <a href="#risk-center" class="nav-link" data-section="risk-center">Risk Center</a>
+        <a href="#remediation" class="nav-link" data-section="remediation">Remediation</a>
+        <a href="#rules" class="nav-link" data-section="rules">Risk Rules</a>
+        <a href="#report" class="nav-link" data-section="report">Report</a>
+      </nav>
+
+      <div class="sidebar-card">
+        <span class="eyebrow">Portfolio Project</span>
+        <p>FortiGate 정책 CSV를 브라우저에서만 분석하는 정적 보안 리뷰 도구입니다.</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">Static Web Security Analyzer</p>
+          <h1>AI Firewall Policy Risk Reviewer</h1>
+          <p class="hero-copy">
+            FortiGate 정책 CSV를 업로드하면 Any 허용, WAN 위험 포트, 로그 미설정,
+            보안 프로파일 미적용, 미사용 정책을 자동 탐지합니다.
+          </p>
+          <div class="hero-chips" aria-label="Project highlights">
+            <span>100% Browser Local</span>
+            <span>Auto Column Mapping</span>
+            <span>Risk Scoring</span>
+            <span>Markdown Report</span>
+          </div>
+        </div>
+
+        <div class="upload-panel glass">
+          <label for="csvFile" class="upload-drop" id="dropZone">
+            <input type="file" id="csvFile" accept=".csv,text/csv" />
+            <span class="upload-icon">⬆</span>
+            <strong>CSV 업로드</strong>
+            <small>FortiGate Export CSV 또는 샘플 데이터</small>
+          </label>
+
+          <div class="upload-actions">
+            <button class="btn primary" id="loadSampleBtn">샘플 데이터 불러오기</button>
+            <button class="btn ghost" id="resetBtn">초기화</button>
+          </div>
+
+          <p class="hint" id="fileHint">브라우저 로컬에서만 처리되며 서버로 전송되지 않습니다.</p>
+        </div>
+      </header>
+
+      <section id="dashboard" class="section active-section">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Overview</p>
+            <h2>대시보드</h2>
+          </div>
+          <div class="toolbar">
+            <button class="btn secondary" id="downloadResultCsvBtn">분석 결과 CSV</button>
+            <button class="btn secondary" id="downloadJsonBtn">Audit JSON</button>
+            <button class="btn secondary" id="downloadReportBtn">보고서 Markdown</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="kpiGrid"></div>
+
+        <div class="grid-two">
+          <div class="glass panel">
+            <h3>Risk Distribution</h3>
+            <div class="risk-bars" id="riskBars"></div>
+          </div>
+          <div class="glass panel">
+            <h3>Top Findings</h3>
+            <div class="finding-list" id="topFindings"></div>
+          </div>
+        </div>
+
+        <div class="glass panel executive-strip">
+          <div>
+            <p class="eyebrow">Executive Snapshot</p>
+            <h3 id="executiveHeadline">CSV를 업로드하면 경영진 보고용 요약이 생성됩니다.</h3>
+          </div>
+          <div class="executive-metrics" id="executiveMetrics"></div>
+        </div>
+
+        <div class="grid-two insight-grid">
+          <div class="glass panel ai-console">
+            <div class="panel-title-row">
+              <h3>AI Review Console</h3>
+              <span class="live-dot">LIVE</span>
+            </div>
+            <div class="console-lines" id="aiConsole"></div>
+          </div>
+          <div class="glass panel">
+            <div class="panel-title-row">
+              <h3>Column Mapping</h3>
+              <span class="mapping-status" id="mappingStatus">Ready</span>
+            </div>
+            <div class="mapping-grid" id="columnMapping"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="policies" class="section">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Policy Review</p>
+            <h2>정책 목록</h2>
+          </div>
+          <div class="search-wrap">
+            <input type="search" id="searchInput" placeholder="정책명, Source, Service, Finding 검색" />
+          </div>
+        </div>
+
+        <div class="filter-pills" id="filterPills">
+          <button class="pill active" data-filter="all">전체</button>
+          <button class="pill" data-filter="High">High</button>
+          <button class="pill" data-filter="Medium">Medium</button>
+          <button class="pill" data-filter="Low">Low</button>
+          <button class="pill" data-filter="Clean">Clean</button>
+          <button class="pill" data-filter="any-any">Any 허용</button>
+          <button class="pill" data-filter="wan-danger">WAN 위험 포트</button>
+          <button class="pill" data-filter="no-logging">로그 미설정</button>
+          <button class="pill" data-filter="unused">미사용 정책</button>
+        </div>
+
+        <div class="table-card glass">
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th data-sort="id">ID</th>
+                  <th data-sort="status">Status</th>
+                  <th data-sort="name">Name</th>
+                  <th data-sort="incoming">Incoming</th>
+                  <th data-sort="outgoing">Outgoing</th>
+                  <th data-sort="source">Source</th>
+                  <th data-sort="destination">Destination</th>
+                  <th data-sort="service">Service</th>
+                  <th data-sort="action">Action</th>
+                  <th data-sort="nat">NAT</th>
+                  <th data-sort="log">Log</th>
+                  <th data-sort="hit">Hit Count</th>
+                  <th data-sort="lastUsed">Last Used</th>
+                  <th data-sort="riskLevel">Risk</th>
+                  <th>Findings</th>
+                  <th>Recommendation</th>
+                </tr>
+              </thead>
+              <tbody id="policyTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="risk-center" class="section">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Risk Center</p>
+            <h2>리스크 유형별 정책</h2>
+          </div>
+        </div>
+        <div class="risk-center-grid" id="riskCenterGrid"></div>
+      </section>
+
+      <section id="remediation" class="section">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Remediation Planner</p>
+            <h2>조치 우선순위 보드</h2>
+          </div>
+          <div class="toolbar">
+            <button class="btn secondary" id="copyRemediationBtn">조치 계획 복사</button>
+          </div>
+        </div>
+
+        <div class="remediation-summary glass" id="remediationSummary"></div>
+        <div class="remediation-board" id="remediationBoard"></div>
+      </section>
+
+      <section id="rules" class="section">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Detection Rule Settings</p>
+            <h2>리스크 룰 설정</h2>
+          </div>
+          <div class="toolbar">
+            <button class="btn primary" id="saveRulesBtn">룰 저장 후 재분석</button>
+            <button class="btn ghost" id="resetRulesBtn">기본값 복원</button>
+          </div>
+        </div>
+
+        <div class="rules-layout">
+          <div class="glass panel">
+            <h3>WAN Interface Keywords</h3>
+            <p class="hint">쉼표로 구분합니다. 예: wan, external, internet</p>
+            <textarea id="wanKeywordsInput" class="rule-textarea"></textarea>
+          </div>
+          <div class="glass panel">
+            <h3>Dangerous Services</h3>
+            <p class="hint">위험 서비스명을 쉼표로 구분합니다.</p>
+            <textarea id="dangerServicesInput" class="rule-textarea"></textarea>
+          </div>
+          <div class="glass panel">
+            <h3>Dangerous Ports</h3>
+            <p class="hint">위험 포트 번호를 쉼표로 구분합니다.</p>
+            <textarea id="dangerPortsInput" class="rule-textarea"></textarea>
+          </div>
+          <div class="glass panel rule-preview">
+            <h3>현재 탐지 룰 요약</h3>
+            <div id="rulePreview"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="report" class="section">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Auto Report</p>
+            <h2>방화벽 정책 점검 보고서</h2>
+          </div>
+          <div class="toolbar">
+            <button class="btn primary" id="copyReportBtn">보고서 복사</button>
+            <button class="btn secondary" id="printReportBtn">보고서 인쇄</button>
+          </div>
+        </div>
+
+        <div class="report-layout">
+          <article class="report-preview glass" id="reportPreview"></article>
+          <textarea id="reportMarkdown" class="report-markdown" aria-label="Markdown report"></textarea>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="scan-overlay" id="scanOverlay" aria-hidden="true">
+    <div class="scan-card glass">
+      <div class="scanner-orb">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+      <strong>Analyzing Firewall Policies</strong>
+      <p>CSV Parsing · Column Mapping · Risk Scoring · Report Building</p>
+      <div class="scan-progress"><i></i></div>
+    </div>
+  </div>
+
+  <div class="policy-modal" id="policyModal" aria-hidden="true">
+    <div class="modal-backdrop" data-close-modal></div>
+    <article class="modal-card glass" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" type="button" data-close-modal>×</button>
+      <div id="modalContent"></div>
+    </article>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
