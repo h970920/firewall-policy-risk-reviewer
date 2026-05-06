@@ -201,3 +201,40 @@ https://사용자명.github.io/firewall-policy-risk-reviewer/
 ## 포트폴리오용 한 줄 설명
 
 FortiGate 방화벽 정책 CSV를 브라우저 로컬에서 분석하여 Any 허용, WAN 위험 포트, 로그 미설정, 보안 프로파일 미적용, 미사용 정책을 자동 탐지하고, 정책별 리스크 등급·조치 우선순위·보고서·감사 아티팩트를 생성하는 보안 운영 자동화 웹앱입니다.
+
+
+## 폰트 적용 방법
+
+이 프로젝트는 `styles.css`에서 메이플스토리 폰트를 참조하도록 설정되어 있습니다.
+
+레포지토리 루트 기준으로 아래처럼 폰트 파일을 직접 추가하세요.
+
+```text
+firewall-policy-risk-reviewer/
+├─ index.html
+├─ styles.css
+├─ app.js
+├─ README.md
+├─ sample_fortigate_policy.csv
+└─ fonts/
+   ├─ Maplestory Bold.ttf
+   └─ Maplestory Light.ttf
+```
+
+`styles.css`에는 다음 `@font-face`가 적용되어 있습니다.
+
+```css
+@font-face {
+  font-family: "Maplestory";
+  src: url("./fonts/Maplestory Light.ttf") format("truetype");
+  font-weight: 300;
+}
+
+@font-face {
+  font-family: "Maplestory";
+  src: url("./fonts/Maplestory Bold.ttf") format("truetype");
+  font-weight: 700;
+}
+```
+
+폰트 파일명을 변경하면 `styles.css`의 경로도 함께 변경해야 합니다.
